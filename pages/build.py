@@ -146,8 +146,12 @@ var m=document.querySelector('meta[name=csrf-token]');try{fetch(MCX_M+'/cart/ite
 # 預覽模式（草稿）時：兩頁互連改指到草稿預覽網址；Shopline 預覽 SDK 會擋掉所有連結點擊，所以自己導頁。正式發佈後這段不會作用
 LIVE_JS_HEAD += r"""if(/[?&]draft=true/.test(location.search)){var MCX_PV={'/pages/moocella-shop':'/pages/6b084129f2c7d816102ebab7','/':'/pages/6b084037b3102f1c273be02e'};var MCX_Q='draft=true&is_preview=2&locale=zh-hant';var mcxPv=function(h){var m=h.match(/^(\/pages\/moocella-shop|\/)(\?[^#]*)?(#.*)?$/);return m?MCX_PV[m[1]]+(m[2]?m[2]+'&':'?')+MCX_Q+(m[3]||''):h};document.querySelectorAll('#mcx a[href]').forEach(function(a){a.setAttribute('href',mcxPv(a.getAttribute('href')))});MCX_SHOP=mcxPv(MCX_SHOP);window.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mcx a[href]');if(!a)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#'||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(a.target==='_blank')window.open(a.href,'_blank','noopener');else location.href=a.href;},true);}
 """
+# 錨點捲動：區塊比畫面矮就放在正中間（扣掉黏住的選單），太高就貼齊選單下方；從別頁帶 #xxx 進來時也一樣
+LIVE_JS_HEAD += r"""function mcxGo(t,b){var h=document.querySelector('#mcx header.site'),hh=h?h.getBoundingClientRect().height:0,vh=window.innerHeight,r=t.getBoundingClientRect(),y=window.pageYOffset+r.top;var free=vh-hh;var top=r.height<free?y-hh-(free-r.height)/2:y-hh;window.scrollTo({top:Math.max(0,top),behavior:b||'auto'})}
+if(location.hash.length>1){var mcxH=decodeURIComponent(location.hash.slice(1));var mcxF=function(){var t=document.getElementById(mcxH);if(t&&t.closest('#mcx'))mcxGo(t)};window.addEventListener('load',function(){mcxF();setTimeout(mcxF,600)})}
+"""
 # Shopline 頁面有 <base href="https://www.moocella.com/">，#錨點會被當成跳回網站根目錄，所以自己處理頁內捲動
-LIVE_JS_HEAD += r"""document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mcx a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1);e.preventDefault();if(!id)return;var t=document.getElementById(id);if(!t)return;var n=document.querySelector('#mcx .nav.open');if(n)n.classList.remove('open');t.scrollIntoView({behavior:'smooth',block:'start'});try{history.replaceState(null,'',location.href.split('#')[0]+'#'+id)}catch(_){}},true);
+LIVE_JS_HEAD += r"""document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('#mcx a[href^="#"]');if(!a)return;var id=a.getAttribute('href').slice(1);e.preventDefault();if(!id)return;var t=document.getElementById(id);if(!t)return;var n=document.querySelector('#mcx .nav.open');if(n)n.classList.remove('open');mcxGo(t,'smooth');try{history.replaceState(null,'',location.href.split('#')[0]+'#'+id)}catch(_){}},true);
 """
 
 def build(src, page):
