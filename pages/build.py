@@ -211,7 +211,7 @@ def build_skin():
     top = re.search(r'<div class="ann" id="ann">.*?</header>', raw, flags=re.S).group(0)
     top = top.replace(' id="ann"', '').replace("document.querySelector('.nav')", "this.parentNode.querySelector('.nav')")
     # 頁內錨點（#ingredients）在主題頁不存在，改成回商品頁
-    top = top.replace('href="#ingredients"', 'href="%s#ingredients"' % SHOP_PAGE)
+    top = top.replace('href="#buy"', 'href="/#products"')
     foot = re.search(r'<footer>.*?</footer>', raw, flags=re.S).group(0)
     theme = '''
 html.mcxs-on #shopline-section-announcement,html.mcxs-on #shopline-section-header,html.mcxs-on #shopline-section-footer,html.mcxs-on .sl-goto-top{display:none!important}
